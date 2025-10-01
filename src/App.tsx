@@ -44,6 +44,25 @@ function App() {
     username: '',
     password: ''
   })
+  const [darkMode, setDarkMode] = useState(false)
+
+  // Carregar tema do localStorage
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('darkMode')
+    if (savedTheme) {
+      setDarkMode(JSON.parse(savedTheme))
+    }
+  }, [])
+
+  // Aplicar tema ao body
+  useEffect(() => {
+    if (darkMode) {
+      document.body.classList.add('dark-mode')
+    } else {
+      document.body.classList.remove('dark-mode')
+    }
+    localStorage.setItem('darkMode', JSON.stringify(darkMode))
+  }, [darkMode])
 
   // Carregar produtos
   useEffect(() => {
@@ -71,9 +90,7 @@ function App() {
     setLoading(true)
     
     try {
-      // Verificação local para o usuário maysa:123
       if (loginData.username === 'maysa' && loginData.password === '123') {
-        // Buscar dados do usuário da API (usaremos um usuário fictício para demonstração)
         const response = await fetch('https://fakestoreapi.com/users/1')
         const userData = await response.json()
         
@@ -90,7 +107,6 @@ function App() {
         setCurrentView('catalog')
         setError(null)
       } else {
-        // Tentar login via API
         const response = await fetch('https://fakestoreapi.com/auth/login', {
           method: 'POST',
           headers: {
@@ -107,8 +123,6 @@ function App() {
         }
 
         const token = await response.json()
-        
-        // Buscar dados do usuário (para demonstração, usaremos o primeiro usuário)
         const userResponse = await fetch('https://fakestoreapi.com/users/1')
         const userData = await userResponse.json()
         
@@ -159,6 +173,11 @@ function App() {
     setCurrentView('product-details')
   }
 
+  // Toggle tema
+  const toggleDarkMode = () => {
+    setDarkMode(!darkMode)
+  }
+
   // Renderizar estrelas
   const renderStars = (rating: number) => {
     const stars = []
@@ -179,6 +198,16 @@ function App() {
   if (currentView === 'login') {
     return (
       <div className="login-container">
+        <div className="theme-toggle-container">
+          <button 
+            className="theme-toggle-btn"
+            onClick={toggleDarkMode}
+            title={darkMode ? 'Modo Claro' : 'Modo Escuro'}
+          >
+            {darkMode ? '☀️' : '🌙'}
+          </button>
+        </div>
+        
         <div className="login-form">
           <h1>🛍️ FakeStore</h1>
           <p>Faça login para acessar o catálogo</p>
@@ -237,12 +266,19 @@ function App() {
               <span>Olá, {user?.name?.firstname}!</span>
               <div className="header-actions">
                 <button 
-                  className="cart-button"
+                  className="theme-toggle-btn header-btn"
+                  onClick={toggleDarkMode}
+                  title={darkMode ? 'Modo Claro' : 'Modo Escuro'}
+                >
+                  {darkMode ? '☀️' : '🌙'}
+                </button>
+                <button 
+                  className="cart-button header-btn"
                   onClick={() => setCurrentView('catalog')}
                 >
                   Voltar ao Catálogo
                 </button>
-                <button onClick={handleLogout} className="logout-btn">
+                <button onClick={handleLogout} className="logout-btn header-btn">
                   Sair
                 </button>
               </div>
@@ -293,18 +329,24 @@ function App() {
           <div className="user-info">
             <span>Olá, {user?.name?.firstname}!</span>
             <div className="header-actions">
+              <button 
+                className="theme-toggle-btn header-btn"
+                onClick={toggleDarkMode}
+                title={darkMode ? 'Modo Claro' : 'Modo Escuro'}
+              >
+                {darkMode ? '☀️' : '🌙'}
+              </button>
               <div className="cart-summary">
                 <button 
-                  className="cart-button"
+                  className="cart-button header-btn"
                   onClick={() => {
-                    // Mostrar/ocultar carrinho poderia ser implementado aqui
                     alert(`Carrinho com ${cart.length} itens`)
                   }}
                 >
                   Carrinho ({cart.reduce((total, item) => total + item.quantity, 0)})
                 </button>
               </div>
-              <button onClick={handleLogout} className="logout-btn">
+              <button onClick={handleLogout} className="logout-btn header-btn">
                 Sair
               </button>
             </div>
